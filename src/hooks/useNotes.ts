@@ -31,5 +31,9 @@ export function useNotes() {
     )
   }, [])
 
-  return { notes, createNote, moveNote, resizeNote }
+  const removeNote = useCallback((id: string) => {
+    setNotes((notes) => notes.filter((note) => note.id !== id))
+  }, [])
+
+  return { notes, createNote, moveNote, resizeNote, removeNote }
 }

@@ -69,6 +69,32 @@ body {
   pointer-events: none;
 }
 
+.note-dimmed {
+  opacity: 0.4;
+}
+
+.trash {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border: 2px dashed #adb5bd;
+  border-radius: 8px;
+  color: #868e96;
+  background: rgba(255, 255, 255, 0.7);
+  pointer-events: none; /* never intercepts note drags */
+}
+
+.trash-active {
+  border-color: #fa5252;
+  color: #fa5252;
+  background: rgba(250, 82, 82, 0.1);
+}
+
 .board-hint {
   position: absolute;
   top: 16px;

@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { MIN_NOTE_SIZE, type Rect } from '../types'
 import { useNotes } from '../hooks/useNotes'
 import { usePointerDrag, type DragPoint } from '../hooks/usePointerDrag'
 import Note from './Note'
+import TrashZone from './TrashZone'
 
 /* The board fills the viewport, so client coordinates map 1:1 to board
    coordinates. Normalizes drags in any direction into a positive rect. */
@@ -15,6 +16,15 @@ function dragRect(p: DragPoint): Rect {
   }
 }
 
+function rectsIntersect(a: Rect, b: Rect): boolean {
+  return (
+    a.x < b.x + b.width &&
+    a.x + a.width > b.x &&
+    a.y < b.y + b.height &&
+    a.y + a.height > b.y
+  )
+}
+
 function rectStyle(rect: Rect): React.CSSProperties {
   return {
     transform: `translate(${rect.x}px, ${rect.y}px)`,
@@ -24,8 +34,11 @@ function rectStyle(rect: Rect): React.CSSProperties {
 }
 
 function Board() {
-  const { notes, createNote, moveNote, resizeNote } = useNotes()
+  const { notes, createNote, moveNote, resizeNote, removeNote } = useNotes()
   const [ghost, setGhost] = useState<Rect | null>(null)
+  const [draggingId, setDraggingId] = useState<string | null>(null)
+  const [trashActive, setTrashActive] = useState(false)
+  const trashRef = useRef<HTMLDivElement>(null)
 
   const drawDrag = usePointerDrag({
     onMove: (p) => setGhost(dragRect(p)),
@@ -38,6 +51,30 @@ function Board() {
     },
   })
 
+  const overTrash = useCallback((rect: Rect): boolean => {
+    const trash = trashRef.current?.getBoundingClientRect()
+    return trash !== undefined && rectsIntersect(rect, trash)
+  }, [])
+
+  const startNoteDrag = useCallback((id: string) => setDraggingId(id), [])
+
+  const dragNote = useCallback(
+    (id: string, rect: Rect) => {
+      moveNote(id, rect.x, rect.y)
+      setTrashActive(overTrash(rect))
+    },
+    [moveNote, overTrash],
+  )
+
+  const endNoteDrag = useCallback(
+    (id: string, rect: Rect) => {
+      setDraggingId(null)
+      setTrashActive(false)
+      if (overTrash(rect)) removeNote(id)
+    },
+    [overTrash, removeNote],
+  )
+
   return (
     <div
       className="board"
@@ -48,12 +85,21 @@ function Board() {
       }}
     >
       {notes.map((note) => (
-        <Note key={note.id} note={note} onMove={moveNote} onResize={resizeNote} />
+        <Note
+          key={note.id}
+          note={note}
+          dimmed={trashActive && note.id === draggingId}
+          onMove={dragNote}
+          onResize={resizeNote}
+          onDragStart={startNoteDrag}
+          onDragEnd={endNoteDrag}
+        />
       ))}
       {ghost && <div className="ghost" style={rectStyle(ghost)} />}
       {notes.length === 0 && !ghost && (
         <p className="board-hint">Click and drag on the board to create a note</p>
       )}
+      <TrashZone ref={trashRef} active={trashActive} />
     </div>
   )
 }

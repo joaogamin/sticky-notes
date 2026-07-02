@@ -1,14 +1,18 @@
 import { memo, useRef } from 'react'
-import type { Note as NoteData } from '../types'
+import type { Note as NoteData, Rect } from '../types'
 import { usePointerDrag } from '../hooks/usePointerDrag'
 
 interface NoteProps {
   note: NoteData
-  onMove: (id: string, x: number, y: number) => void
+  /** Visual feedback while hovering the trash zone */
+  dimmed: boolean
+  onMove: (id: string, rect: Rect) => void
   onResize: (id: string, width: number, height: number) => void
+  onDragStart: (id: string) => void
+  onDragEnd: (id: string, rect: Rect) => void
 }
 
-function Note({ note, onMove, onResize }: NoteProps) {
+function Note({ note, dimmed, onMove, onResize, onDragStart, onDragEnd }: NoteProps) {
   // Note geometry at drag start; deltas are applied on top of it
   const origin = useRef({ x: note.x, y: note.y, width: note.width, height: note.height })
 
@@ -17,8 +21,18 @@ function Note({ note, onMove, onResize }: NoteProps) {
   }
 
   const moveDrag = usePointerDrag({
-    onStart: startDrag,
-    onMove: (p) => onMove(note.id, origin.current.x + p.dx, origin.current.y + p.dy),
+    onStart: () => {
+      startDrag()
+      onDragStart(note.id)
+    },
+    onMove: (p) =>
+      onMove(note.id, {
+        x: origin.current.x + p.dx,
+        y: origin.current.y + p.dy,
+        width: note.width,
+        height: note.height,
+      }),
+    onEnd: () => onDragEnd(note.id, note),
   })
 
   const resizeDrag = usePointerDrag({
@@ -29,7 +43,7 @@ function Note({ note, onMove, onResize }: NoteProps) {
 
   return (
     <div
-      className="note"
+      className={dimmed ? 'note note-dimmed' : 'note'}
       style={{
         transform: `translate(${note.x}px, ${note.y}px)`,
         width: note.width,
