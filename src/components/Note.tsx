@@ -1,4 +1,4 @@
-import { memo, useRef } from 'react'
+import { memo, useRef, useState } from 'react'
 import type { Note as NoteData, Rect } from '../types'
 import { usePointerDrag } from '../hooks/usePointerDrag'
 
@@ -10,9 +10,19 @@ interface NoteProps {
   onResize: (id: string, width: number, height: number) => void
   onDragStart: (id: string) => void
   onDragEnd: (id: string, rect: Rect) => void
+  onTextChange: (id: string, text: string) => void
 }
 
-function Note({ note, dimmed, onMove, onResize, onDragStart, onDragEnd }: NoteProps) {
+function Note({
+  note,
+  dimmed,
+  onMove,
+  onResize,
+  onDragStart,
+  onDragEnd,
+  onTextChange,
+}: NoteProps) {
+  const [editing, setEditing] = useState(false)
   // Note geometry at drag start; deltas are applied on top of it
   const origin = useRef({ x: note.x, y: note.y, width: note.width, height: note.height })
 
@@ -50,7 +60,23 @@ function Note({ note, dimmed, onMove, onResize, onDragStart, onDragEnd }: NotePr
         height: note.height,
       }}
       {...moveDrag}
+      onDoubleClick={() => setEditing(true)}
     >
+      {editing ? (
+        <textarea
+          className="note-text"
+          value={note.text}
+          autoFocus
+          onChange={(e) => onTextChange(note.id, e.target.value)}
+          onBlur={() => setEditing(false)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') e.currentTarget.blur()
+          }}
+          onPointerDown={(e) => e.stopPropagation()} // typing/selecting is not a drag
+        />
+      ) : (
+        <div className="note-text">{note.text}</div>
+      )}
       <div
         className="note-resize"
         {...resizeDrag}

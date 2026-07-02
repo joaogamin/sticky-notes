@@ -34,7 +34,8 @@ function rectStyle(rect: Rect): React.CSSProperties {
 }
 
 function Board() {
-  const { notes, createNote, moveNote, resizeNote, removeNote } = useNotes()
+  const { notes, createNote, moveNote, resizeNote, removeNote, setNoteText } =
+    useNotes()
   const [ghost, setGhost] = useState<Rect | null>(null)
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const [trashActive, setTrashActive] = useState(false)
@@ -93,6 +94,7 @@ function Board() {
           onResize={resizeNote}
           onDragStart={startNoteDrag}
           onDragEnd={endNoteDrag}
+          onTextChange={setNoteText}
         />
       ))}
       {ghost && <div className="ghost" style={rectStyle(ghost)} />}
