@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import type { Note, Rect } from '../types'
+import { MIN_NOTE_SIZE, type Note, type Rect } from '../types'
 
 export function useNotes() {
   const [notes, setNotes] = useState<Note[]>([])
@@ -17,5 +17,19 @@ export function useNotes() {
     )
   }, [])
 
-  return { notes, createNote, moveNote }
+  const resizeNote = useCallback((id: string, width: number, height: number) => {
+    setNotes((notes) =>
+      notes.map((note) =>
+        note.id === id
+          ? {
+              ...note,
+              width: Math.max(width, MIN_NOTE_SIZE),
+              height: Math.max(height, MIN_NOTE_SIZE),
+            }
+          : note,
+      ),
+    )
+  }, [])
+
+  return { notes, createNote, moveNote, resizeNote }
 }

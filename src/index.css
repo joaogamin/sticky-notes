@@ -43,6 +43,22 @@ body {
   cursor: grabbing;
 }
 
+.note-resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  /* Corner grip drawn with a gradient to avoid an extra asset */
+  background: linear-gradient(
+    135deg,
+    transparent 50%,
+    rgba(0, 0, 0, 0.25) 50%
+  );
+  border-radius: 0 0 4px 0;
+}
+
 .ghost {
   position: absolute;
   top: 0;

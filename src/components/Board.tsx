@@ -1,10 +1,8 @@
 import { useState } from 'react'
-import type { Rect } from '../types'
+import { MIN_NOTE_SIZE, type Rect } from '../types'
 import { useNotes } from '../hooks/useNotes'
 import { usePointerDrag, type DragPoint } from '../hooks/usePointerDrag'
 import Note from './Note'
-
-const MIN_NOTE_SIZE = 60
 
 /* The board fills the viewport, so client coordinates map 1:1 to board
    coordinates. Normalizes drags in any direction into a positive rect. */
@@ -26,7 +24,7 @@ function rectStyle(rect: Rect): React.CSSProperties {
 }
 
 function Board() {
-  const { notes, createNote, moveNote } = useNotes()
+  const { notes, createNote, moveNote, resizeNote } = useNotes()
   const [ghost, setGhost] = useState<Rect | null>(null)
 
   const drawDrag = usePointerDrag({
@@ -50,7 +48,7 @@ function Board() {
       }}
     >
       {notes.map((note) => (
-        <Note key={note.id} note={note} onMove={moveNote} />
+        <Note key={note.id} note={note} onMove={moveNote} onResize={resizeNote} />
       ))}
       {ghost && <div className="ghost" style={rectStyle(ghost)} />}
       {notes.length === 0 && !ghost && (
