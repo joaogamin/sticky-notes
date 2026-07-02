@@ -1,75 +1,47 @@
-# React + TypeScript + Vite
+# Sticky Notes Application
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React-based Single Page Application (SPA) for managing sticky notes on a virtual board. This project was developed as a technical assessment focusing on pure React foundations, TypeScript accuracy, and complex mouse-event management without relying on external UI libraries.
 
-Currently, two official plugins are available:
+## 🚀 Getting Started
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### Prerequisites
+Make sure you have Node.js installed on your machine.
 
-## React Compiler
+### Installation
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Clone the repository
+2. Install dependencies running:
+   npm install
+3. Start the development server running:
+   npm run dev
 
-## Expanding the ESLint configuration
+## 📋 Features Overview
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+**Core Features Implemented:**
+- [x] Create a new note of specified size at a specified position.
+- [x] Change note size by dragging (Resize).
+- [x] Move a note by dragging (Drag and Drop).
+- [x] Remove a note by dragging it over a predefined "trash" zone.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+**Bonus Features (Optional):**
+- [ ] Entering/editing note text.
+- [ ] Moving notes to front (z-index handling on click/drag).
+- [ ] Saving notes to local storage.
+- [ ] Different note colors.
+- [ ] Saving notes to a mocked asynchronous REST API.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## 🏗️ Architecture & Design Decisions
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+**State Management:**
+The application state is managed deeply within React using simple standard hooks (useState, useRef). I explicitly avoided complex state managers like Redux or Zustand to demonstrate raw React capabilities and keep the bundle size minimal. The main state lives in the App component, holding an array of Note data, effectively making it a single source of truth for all note coordinates, sizes, and content.
 
-```
+**Event Handling & DOM Interaction:**
+Handling interactions like drag-to-move and drag-to-resize inherently requires avoiding raw DOM manipulation while keeping the UI responsive. Instead of relying on HTML5 Drag and Drop which can be rigid, I implemented custom mouse event listeners (onMouseDown, onMouseMove, window events). A critical design decision here was to attach the mousemove and mouseup event listeners to the window upon initiating a drag. This ensures the user does not lose control of the element if they move the mouse faster than the React state updates the DOM position.
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+**UI/UX limitations and approach:**
+Because stock UI components were prohibited, I adopted a minimalist, absolute-positioned CSS architecture. The Board is a container, and each Note is an absolutely positioned element. The "Trash" zone acts as a collision-detection area; when a user drops a note, the system calculates if the mouse coordinates intersect with the bounding client rect of the trash zone before removing the note from the global state.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+## 🛠️ Built With
+- React - UI Library
+- TypeScript - Static Typing
+- Vite - Build Tool
