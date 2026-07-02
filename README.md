@@ -1,75 +1,51 @@
-# React + TypeScript + Vite
+# Sticky Notes
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A single-page application for managing sticky notes on a virtual board, built as a front-end technical assessment. Pure React + TypeScript — no UI libraries, no drag-and-drop libraries, no state managers.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### Core
 
-## React Compiler
+- [x] Create a note of a specified size at a specified position — click and drag on an empty area of the board to draw the note
+- [x] Resize a note by dragging its bottom-right corner handle
+- [x] Move a note by dragging
+- [x] Remove a note by dropping it on the trash zone (the zone highlights while a note hovers it)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Bonus
 
-## Expanding the ESLint configuration
+- [x] Edit note text — double-click a note to open an inline editor
+- [x] Note colors — hover a note to reveal the color palette
+- [x] Local storage persistence — notes are restored on page load
+- [ ] Bring-to-front on overlapping notes (out of scope)
+- [ ] Saving notes to a REST API (out of scope)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Getting Started
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Prerequisites: Node.js 20+.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+npm install
+npm run dev       # start the dev server
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Other scripts:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+npm run build     
+npm run preview  
+npm run lint     
 ```
+
+## Architecture
+
+All application state is a single `Note[]` array owned by the `useNotes` hook — the single source of truth for every note's position, size, text and color. The hook exposes small, stable (`useCallback`) actions (`createNote`, `moveNote`, `resizeNote`, `removeNote`, `setNoteText`, `setNoteColor`) that components call directly; no external state manager is used by design, keeping the data flow trivially traceable. The same hook owns persistence: state is lazily initialized from `localStorage` through a type guard that validates the parsed JSON (corrupt data degrades to an empty board), and a `useEffect` writes back on every change.
+
+All three drag interactions — drawing a new note, moving and resizing — share one small hook, `usePointerDrag`, built on Pointer Events with `setPointerCapture`. Capturing the pointer keeps events flowing to the element even when the cursor outruns it during a fast drag, which removes the need for window-level `mousemove`/`mouseup` listeners (and their cleanup) that the classic approach requires. HTML5 Drag and Drop was deliberately avoided: it is designed for data transfer, offers poor control over the drag image and coordinates, and is a bad fit for free-form spatial manipulation. Trash-drop detection is a plain rectangle-intersection test between the dragged note and the trash zone's bounding box, evaluated in the drag event handlers.
+
+Rendering is optimized for the drag-heavy workload: each `Note` is wrapped in `React.memo` and receives only stable callbacks, so while a note is dragged only that note re-renders — the state update maps the array but preserves the object identity of every other note. Positions are applied with `transform: translate(...)`, which avoids layout work on every frame. Styling is plain CSS with no runtime cost.
+
+## Tech Stack & Browser Support
+
+- React 19, TypeScript (strict), Vite
+- Desktop-only, minimum resolution 1024×768
+- Latest Chrome (Windows/Mac), Firefox, Edge
