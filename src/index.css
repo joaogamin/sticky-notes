@@ -33,10 +33,50 @@ body {
   position: absolute;
   top: 0;
   left: 0;
-  background: #ffec99;
   border-radius: 4px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
   cursor: grab;
+}
+
+.note-yellow {
+  background: #ffec99;
+}
+.note-pink {
+  background: #fcc2d7;
+}
+.note-blue {
+  background: #a5d8ff;
+}
+.note-green {
+  background: #b2f2bb;
+}
+
+.note-colors {
+  position: absolute;
+  top: -12px;
+  left: 8px;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.note:hover .note-colors {
+  opacity: 1;
+}
+
+.note-color {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.note-color[aria-pressed='true'] {
+  outline: 2px solid #495057;
+  outline-offset: 1px;
 }
 
 .note:active {

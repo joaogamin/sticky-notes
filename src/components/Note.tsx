@@ -1,5 +1,5 @@
 import { memo, useRef, useState } from 'react'
-import type { Note as NoteData, Rect } from '../types'
+import { NOTE_COLORS, type Note as NoteData, type NoteColor, type Rect } from '../types'
 import { usePointerDrag } from '../hooks/usePointerDrag'
 
 interface NoteProps {
@@ -11,6 +11,7 @@ interface NoteProps {
   onDragStart: (id: string) => void
   onDragEnd: (id: string, rect: Rect) => void
   onTextChange: (id: string, text: string) => void
+  onColorChange: (id: string, color: NoteColor) => void
 }
 
 function Note({
@@ -21,6 +22,7 @@ function Note({
   onDragStart,
   onDragEnd,
   onTextChange,
+  onColorChange,
 }: NoteProps) {
   const [editing, setEditing] = useState(false)
   // Note geometry at drag start; deltas are applied on top of it
@@ -53,7 +55,7 @@ function Note({
 
   return (
     <div
-      className={dimmed ? 'note note-dimmed' : 'note'}
+      className={`note note-${note.color}${dimmed ? ' note-dimmed' : ''}`}
       style={{
         transform: `translate(${note.x}px, ${note.y}px)`,
         width: note.width,
@@ -62,6 +64,22 @@ function Note({
       {...moveDrag}
       onDoubleClick={() => setEditing(true)}
     >
+      <div
+        className="note-colors"
+        onPointerDown={(e) => e.stopPropagation()} // picking a color is not a drag
+        onDoubleClick={(e) => e.stopPropagation()}
+      >
+        {NOTE_COLORS.map((color) => (
+          <button
+            key={color}
+            type="button"
+            className={`note-color note-${color}`}
+            aria-label={`Set color to ${color}`}
+            aria-pressed={color === note.color}
+            onClick={() => onColorChange(note.id, color)}
+          />
+        ))}
+      </div>
       {editing ? (
         <textarea
           className="note-text"
