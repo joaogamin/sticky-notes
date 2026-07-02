@@ -1,5 +1,7 @@
+import Board from './components/Board'
+
 function App() {
-  return <main></main>
+  return <Board />
 }
 
 export default App
