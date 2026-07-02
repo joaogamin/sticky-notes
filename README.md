@@ -1,47 +1,51 @@
-# Sticky Notes Application
+# Sticky Notes
 
-A React-based Single Page Application (SPA) for managing sticky notes on a virtual board. This project was developed as a technical assessment focusing on pure React foundations, TypeScript accuracy, and complex mouse-event management without relying on external UI libraries.
+A single-page application for managing sticky notes on a virtual board, built as a front-end technical assessment. Pure React + TypeScript — no UI libraries, no drag-and-drop libraries, no state managers.
 
-## 🚀 Getting Started
+## Features
 
-### Prerequisites
-Make sure you have Node.js installed on your machine.
+### Core
 
-### Installation
+- [x] Create a note of a specified size at a specified position — click and drag on an empty area of the board to draw the note
+- [x] Resize a note by dragging its bottom-right corner handle
+- [x] Move a note by dragging
+- [x] Remove a note by dropping it on the trash zone (the zone highlights while a note hovers it)
 
-1. Clone the repository
-2. Install dependencies running:
-   npm install
-3. Start the development server running:
-   npm run dev
+### Bonus
 
-## 📋 Features Overview
+- [x] Edit note text — double-click a note to open an inline editor
+- [x] Note colors — hover a note to reveal the color palette
+- [x] Local storage persistence — notes are restored on page load
+- [ ] Bring-to-front on overlapping notes (out of scope)
+- [ ] Saving notes to a REST API (out of scope)
 
-**Core Features Implemented:**
-- [x] Create a new note of specified size at a specified position.
-- [x] Change note size by dragging (Resize).
-- [x] Move a note by dragging (Drag and Drop).
-- [x] Remove a note by dragging it over a predefined "trash" zone.
+## Getting Started
 
-**Bonus Features (Optional):**
-- [ ] Entering/editing note text.
-- [ ] Moving notes to front (z-index handling on click/drag).
-- [ ] Saving notes to local storage.
-- [ ] Different note colors.
-- [ ] Saving notes to a mocked asynchronous REST API.
+Prerequisites: Node.js 20+.
 
-## 🏗️ Architecture & Design Decisions
+```sh
+npm install
+npm run dev       # start the dev server
+```
 
-**State Management:**
-The application state is managed deeply within React using simple standard hooks (useState, useRef). I explicitly avoided complex state managers like Redux or Zustand to demonstrate raw React capabilities and keep the bundle size minimal. The main state lives in the App component, holding an array of Note data, effectively making it a single source of truth for all note coordinates, sizes, and content.
+Other scripts:
 
-**Event Handling & DOM Interaction:**
-Handling interactions like drag-to-move and drag-to-resize inherently requires avoiding raw DOM manipulation while keeping the UI responsive. Instead of relying on HTML5 Drag and Drop which can be rigid, I implemented custom mouse event listeners (onMouseDown, onMouseMove, window events). A critical design decision here was to attach the mousemove and mouseup event listeners to the window upon initiating a drag. This ensures the user does not lose control of the element if they move the mouse faster than the React state updates the DOM position.
+```sh
+npm run build     
+npm run preview  
+npm run lint     
+```
 
-**UI/UX limitations and approach:**
-Because stock UI components were prohibited, I adopted a minimalist, absolute-positioned CSS architecture. The Board is a container, and each Note is an absolutely positioned element. The "Trash" zone acts as a collision-detection area; when a user drops a note, the system calculates if the mouse coordinates intersect with the bounding client rect of the trash zone before removing the note from the global state.
+## Architecture
 
-## 🛠️ Built With
-- React - UI Library
-- TypeScript - Static Typing
-- Vite - Build Tool
+All application state is a single `Note[]` array owned by the `useNotes` hook — the single source of truth for every note's position, size, text and color. The hook exposes small, stable (`useCallback`) actions (`createNote`, `moveNote`, `resizeNote`, `removeNote`, `setNoteText`, `setNoteColor`) that components call directly; no external state manager is used by design, keeping the data flow trivially traceable. The same hook owns persistence: state is lazily initialized from `localStorage` through a type guard that validates the parsed JSON (corrupt data degrades to an empty board), and a `useEffect` writes back on every change.
+
+All three drag interactions — drawing a new note, moving and resizing — share one small hook, `usePointerDrag`, built on Pointer Events with `setPointerCapture`. Capturing the pointer keeps events flowing to the element even when the cursor outruns it during a fast drag, which removes the need for window-level `mousemove`/`mouseup` listeners (and their cleanup) that the classic approach requires. HTML5 Drag and Drop was deliberately avoided: it is designed for data transfer, offers poor control over the drag image and coordinates, and is a bad fit for free-form spatial manipulation. Trash-drop detection is a plain rectangle-intersection test between the dragged note and the trash zone's bounding box, evaluated in the drag event handlers.
+
+Rendering is optimized for the drag-heavy workload: each `Note` is wrapped in `React.memo` and receives only stable callbacks, so while a note is dragged only that note re-renders — the state update maps the array but preserves the object identity of every other note. Positions are applied with `transform: translate(...)`, which avoids layout work on every frame. Styling is plain CSS with no runtime cost.
+
+## Tech Stack & Browser Support
+
+- React 19, TypeScript (strict), Vite
+- Desktop-only, minimum resolution 1024×768
+- Latest Chrome (Windows/Mac), Firefox, Edge
