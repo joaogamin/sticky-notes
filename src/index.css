@@ -26,6 +26,7 @@ body {
   /* Prevent touch scrolling/zooming from hijacking pointer drags */
   touch-action: none;
   user-select: none;
+  cursor: crosshair;
 }
 
 .note {
@@ -35,6 +36,11 @@ body {
   background: #ffec99;
   border-radius: 4px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  cursor: grab;
+}
+
+.note:active {
+  cursor: grabbing;
 }
 
 .ghost {

@@ -11,5 +11,11 @@ export function useNotes() {
     ])
   }, [])
 
-  return { notes, createNote }
+  const moveNote = useCallback((id: string, x: number, y: number) => {
+    setNotes((notes) =>
+      notes.map((note) => (note.id === id ? { ...note, x, y } : note)),
+    )
+  }, [])
+
+  return { notes, createNote, moveNote }
 }

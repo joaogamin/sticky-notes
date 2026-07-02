@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Rect } from '../types'
 import { useNotes } from '../hooks/useNotes'
 import { usePointerDrag, type DragPoint } from '../hooks/usePointerDrag'
+import Note from './Note'
 
 const MIN_NOTE_SIZE = 60
 
@@ -25,7 +26,7 @@ function rectStyle(rect: Rect): React.CSSProperties {
 }
 
 function Board() {
-  const { notes, createNote } = useNotes()
+  const { notes, createNote, moveNote } = useNotes()
   const [ghost, setGhost] = useState<Rect | null>(null)
 
   const drawDrag = usePointerDrag({
@@ -40,9 +41,16 @@ function Board() {
   })
 
   return (
-    <div className="board" {...drawDrag}>
+    <div
+      className="board"
+      {...drawDrag}
+      onPointerDown={(e) => {
+        // Only start drawing on the board surface itself, not on a note
+        if (e.target === e.currentTarget) drawDrag.onPointerDown(e)
+      }}
+    >
       {notes.map((note) => (
-        <div key={note.id} className="note" style={rectStyle(note)} />
+        <Note key={note.id} note={note} onMove={moveNote} />
       ))}
       {ghost && <div className="ghost" style={rectStyle(ghost)} />}
       {notes.length === 0 && !ghost && (
